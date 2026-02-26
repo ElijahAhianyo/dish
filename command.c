@@ -78,5 +78,5 @@ void insert_simple_command(command_t *command, simple_command_t *simple_command)
     }
 
     command->pipeline[command->pipeline_len] = *simple_command;
-    simple_command->argc++;
+    command->pipeline_len++;
 }
