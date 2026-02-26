@@ -11,7 +11,7 @@ void execute(command_t *command)
    int fdin = -1;
    
 
-   for(int i= 0; i < command->pipeline_len; i++)
+   for(int i= 0; i < (int)command->pipeline_len; i++)
    {
         
         pid_t last_pid = -1;
@@ -23,7 +23,10 @@ void execute(command_t *command)
         if(infile)
         {
             fdin = open(infile, O_RDONLY);
-            if(fdin < 0) perror("fopen infile");
+            if(fdin < 0) {
+                perror("open infile");
+                exit(1);
+            };
         }
         else
         {
@@ -36,17 +39,20 @@ void execute(command_t *command)
         if(dup2(fdin, 0) < 0)
         { 
             perror("dup2 stdin");
-             break;
+             exit(1);
         }
         close(fdin);
 
         int fdout;
-        if(i == command->pipeline_len - 1)
+        if(i == (int)command->pipeline_len - 1)
         {
             // resolve output fd
             if(outfile){
                 fdout = open(outfile, O_CREAT | O_WRONLY | O_TRUNC, 0644);
-                if(fdout < 0) perror("fopen outfile");
+                if(fdout < 0) {
+                    perror("fopen outfile");
+                    exit(1);
+                }
             }
             else
             {
@@ -56,7 +62,7 @@ void execute(command_t *command)
             if(dup2(1, fdout) < 0) 
             {
                 perror("dup2 redir fdout");
-                 break;
+                 exit(1);
             }
         }
         else
@@ -66,7 +72,7 @@ void execute(command_t *command)
             int fdpipe[2];
             if(pipe(fdpipe) < 0) {
                 perror("pipe");
-                break;
+                exit(1);
             }
             fdin = fdpipe[0];
             fdout = fdpipe[1];
